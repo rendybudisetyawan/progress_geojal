@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progres Tugas Alinyemen</title>
+<style>
+:root{
+--bg:#f6f4f0;--card:#fff;--ink:#22252a;--mut:#767b84;--line:#e7e3dc;
+--belum:#c8ccd2;--dikumpul:#f5b800;--revisi:#e0453a;--acc:#2e9d57;--cek:#f28c28;
+--t-belum:#2b2f35;--t-dikumpul:#2b2f35;--t-revisi:#fff;--t-acc:#fff;--t-cek:#2b2f35}
+@media(prefers-color-scheme:dark){:root{
+--bg:#16181b;--card:#202327;--ink:#eceae4;--mut:#9ca1aa;--line:#31353b;
+--belum:#505660;--dikumpul:#e6b400;--revisi:#ea5a50;--acc:#3dae65;--cek:#f0922e;
+--t-belum:#eceae4;--t-dikumpul:#1b1d20;--t-revisi:#1b0b0a;--t-acc:#0c1a10;--t-cek:#1b1d20}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:600px;margin:0 auto;padding:22px 16px 28px}
+h1{margin:0;font-size:23px;line-height:1.2;letter-spacing:-.01em}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.upd{flex:none;text-align:right;font-size:12px;line-height:1.35;color:var(--mut);padding-top:3px}
+.upd b{display:block;font-size:13px;color:var(--ink)}
+#tabs{display:flex;gap:22px;margin:18px 0 0;border-bottom:1px solid var(--line)}
+#tabs button{padding:10px 2px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;color:var(--mut);font:600 15px system-ui,sans-serif;cursor:pointer}
+#tabs button.on{color:var(--ink);border-color:var(--ink)}
+#q{width:100%;margin:16px 0 0;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+#q::placeholder{color:var(--mut)}
+#legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 16px;font-size:12.5px;color:var(--mut)}
+.lg{display:flex;align-items:center;gap:6px}
+.s-b{background:var(--belum);color:var(--t-belum)}
+.s-d{background:var(--dikumpul);color:var(--t-dikumpul)}
+.s-r{background:var(--revisi);color:var(--t-revisi)}
+.s-a{background:var(--acc);color:var(--t-acc)}
+.s-c{background:var(--cek);color:var(--t-cek)}
+.ic{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;font:700 13px/1 system-ui,sans-serif;font-style:normal}
+.ic.sm{width:18px;height:18px;font-size:10px}
+.dot{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+summary{list-style:none;cursor:pointer;padding:15px 16px}
+summary::-webkit-details-marker{display:none}
+summary:focus-visible{outline:3px solid var(--dikumpul);outline-offset:-3px;border-radius:16px}
+.top{display:flex;align-items:baseline;gap:10px}
+.gn{font-size:17px;flex:1}
+.fr{font-size:14px;color:var(--mut)}
+.fr b{font-size:17px;color:var(--ink)}
+.chev{color:var(--mut);font-size:12px;transition:transform .15s}
+.card[open] .chev{transform:rotate(180deg)}
+.bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0 11px}
+.bar i{height:8px;border-radius:4px}
+.need{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:13.5px}
+.need span{display:inline-flex;align-items:center}
+.need .done{color:var(--acc);font-weight:600}
+.sub{margin-top:8px;font-size:12.5px;color:var(--mut)}
+.body{border-top:1px solid var(--line);padding:4px 16px 8px}
+.row{display:grid;grid-template-columns:26px 1fr;gap:2px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.who b{display:block;font-size:15px}
+.who span{font-size:12.5px;color:var(--mut)}
+.tm{grid-column:2;border-left:3px solid var(--revisi);padding-left:9px;margin-top:4px;font-size:13.5px}
+.body>.tm{margin:12px 0 2px}
+#reload{width:100%;margin-top:6px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer}
+.empty{font-size:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<div class="hd">
+<h1>Progres Tugas Alinyemen</h1>
+<div class="upd">Diperbarui<b id="upd">…</b></div>
+</div>
+<div id="tabs"></div>
+<input id="q" type="search" inputmode="numeric" placeholder="Cari nomor kelompok" autocomplete="off">
+<div id="legend"></div>
+<div id="list"></div>
+<button id="reload">Muat ulang</button>
+</main>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbw5zntzpE5WiuvyDvmJn0cLkDGkb7qqH6ZaERKBTy4oeaA--2jSi7cXXHrdm2S84QTZ/exec';
+const ST = { 'Belum': ['○', 's-b'], 'Dikumpul': ['◐', 's-d'], 'Revisi': ['!', 's-r'], 'ACC': ['✓', 's-a'] };
+const $ = s => document.querySelector(s);
+const el = (t, c, ...k) => { const e = document.createElement(t); if (c) e.className = c; k.flat().forEach(x => e.append(x)); return e; };
+const tgl = i => i ? new Date(i).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : '';
+const sty = s => ST[s] || ['?', 's-b'];
+let data = null, kelas = null, q = '';
+
+function card(g) {
+  const n = g.items.length;
+  const acc = g.items.filter(i => i.status === 'ACC').length;
+  const need = g.items.filter(i => i.status !== 'ACC');
+  const sub = g.update ? 'Update ' + tgl(g.update) : '';
+  const sum = el('summary', '',
+    el('div', 'top', el('b', 'gn', 'Kelompok ' + g.no), el('span', 'fr', el('b', '', String(acc)), '/' + n + ' ACC'), el('span', 'chev', '▾')),
+    el('div', 'bar', g.items.map(i => el('i', sty(i.status)[1]))),
+    el('div', 'need', need.length
+      ? need.map(i => el('span', '', el('i', 'dot ' + sty(i.status)[1]), i.nama))
+      : el('span', 'done', 'Semua item ACC')),
+    sub ? el('div', 'sub', sub) : '');
+  const body = el('div', 'body', g.catatan ? el('div', 'tm', g.catatan) : '', g.items.map(i => el('div', 'row',
+    el('i', 'ic ' + sty(i.status)[1], sty(i.status)[0]),
+    el('div', 'who', el('b', '', i.nama), el('span', '', i.status)))));
+  return el('details', 'card', sum, body);
+}
+
+function render() {
+  $('#tabs').replaceChildren(...Object.keys(data.kelas).map(k => {
+    const b = el('button', k === kelas ? 'on' : '', k);
+    b.onclick = () => { kelas = k; render(); };
+    return b;
+  }));
+  const gs = (data.kelas[kelas] || []).filter(g => !q || String(g.no) === q);
+  $('#list').replaceChildren(...(gs.length ? gs.map(card) : [el('p', 'empty', 'Kelompok tidak ditemukan.')]));
+  $('#upd').textContent = new Date(data.diperbarui).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+async function load() {
+  $('#upd').textContent = 'memuat…';
+  try {
+    data = await (await fetch(API)).json();
+    try { localStorage.setItem('c', JSON.stringify(data)); } catch {}
+  } catch {
+    try { data = JSON.parse(localStorage.getItem('c')); } catch {}
+    if (!data) { $('#upd').textContent = 'gagal memuat'; return; }
+  }
+  if (!data.kelas[kelas]) kelas = Object.keys(data.kelas)[0];
+  render();
+}
+
+$('#legend').replaceChildren(...Object.keys(ST).map(s => el('span', 'lg', el('i', 'ic sm ' + ST[s][1], ST[s][0]), s)));
+$('#q').oninput = e => { q = e.target.value.trim(); if (data) render(); };
+$('#reload').onclick = load;
+try { data = JSON.parse(localStorage.getItem('c')); kelas = Object.keys(data.kelas)[0]; render(); } catch { data = null; }
+load();
+</script>
+</body>
+</html>
