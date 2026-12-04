@@ -60,6 +60,8 @@ summary:focus-visible{outline:3px solid var(--dikumpul);outline-offset:-3px;bord
 summary .tm{margin-top:10px}
 #reload{width:100%;margin-top:6px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 14px system-ui,sans-serif;cursor:pointer}
 .empty{font-size:14px;color:var(--mut)}
+.mem{padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--mut)}
+.mem b{display:block;margin-bottom:2px;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase}
 #list{display:grid;grid-template-columns:1fr;gap:12px;align-items:start;margin-bottom:6px}
 @media(min-width:760px){main{max-width:980px}#list{grid-template-columns:repeat(2,1fr)}#q{max-width:380px}#reload{width:auto;padding:12px 28px}}
 @media(min-width:1180px){main{max-width:1200px}#list{grid-template-columns:repeat(3,1fr)}}
@@ -72,7 +74,7 @@ summary .tm{margin-top:10px}
 <div class="upd">Diperbarui<b id="upd">…</b></div>
 </div>
 <div id="tabs"></div>
-<input id="q" type="search" inputmode="numeric" placeholder="Cari nomor kelompok" autocomplete="off">
+<input id="q" type="search" placeholder="Cari nomor kelompok atau nama" autocomplete="off">
 <div id="legend"></div>
 <div id="list"></div>
 <button id="reload">Muat ulang</button>
@@ -99,7 +101,7 @@ function card(g) {
       : el('span', 'done', 'Semua item ACC')),
     g.catatan ? el('div', 'tm', g.catatan) : '',
     sub ? el('div', 'sub', sub) : '');
-  const body = el('div', 'body', g.items.map(i => el('div', 'row',
+  const body = el('div', 'body', (g.anggota || []).length ? el('div', 'mem', el('b', '', 'Anggota'), g.anggota.join(', ')) : '', g.items.map(i => el('div', 'row',
     el('i', 'ic ' + sty(i.status)[1], sty(i.status)[0]),
     el('div', 'who', el('b', '', i.nama), el('span', '', i.status)))));
   return el('details', 'card', sum, body);
@@ -111,8 +113,9 @@ function render() {
     b.onclick = () => { kelas = k; render(); };
     return b;
   }));
-  const gs = (data.kelas[kelas] || []).filter(g => !q || String(g.no) === q);
-  $('#list').replaceChildren(...(gs.length ? gs.map(card) : [el('p', 'empty', 'Kelompok tidak ditemukan.')]));
+  const s = q.toLowerCase();
+  const gs = (data.kelas[kelas] || []).filter(g => !s || String(g.no) === s || (g.anggota || []).some(a => a.toLowerCase().includes(s)));
+  $('#list').replaceChildren(...(gs.length ? gs.map(card) : [el('p', 'empty', 'Tidak ditemukan di ' + kelas + '. Coba tab lain.')]));
   $('#upd').textContent = new Date(data.diperbarui).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
